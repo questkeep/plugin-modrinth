@@ -378,7 +378,7 @@ export_provider!(ModrinthStore);
 
 #[cfg(test)]
 mod tests {
-    use questkeep_plugin_sdk::model::AddGameTarget;
+    use questkeep_plugin_sdk::model::{AddGameSection, AddGameTarget};
 
     use super::*;
 
@@ -410,6 +410,11 @@ mod tests {
         // Without the program only the website option is left.
         let options = store.add_game_options();
         assert_eq!(options.len(), 1);
+        assert_eq!(
+            options[0].section,
+            AddGameSection::Add,
+            "no shop, no product keys"
+        );
         assert_eq!(
             options[0].opens,
             AddGameTarget::Browser {

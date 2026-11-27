@@ -68,9 +68,10 @@ Never invoke `python` in scripts: on stock Windows it is a Microsoft Store stub 
   part (it is not translated). Paths read from the app's database go through `host_path`.
 - API requests send the `User-Agent` Modrinth asks for; only `api.modrinth.com` is declared.
   Image URLs (`cdn.modrinth.com`) are fetched by Questkeep itself.
-- **Add game menu:** the options are `add` entries (the section every SDK up to the pinned commit
-  knows). Questkeep 0.8.0 also gets "Buy from" and "Activate on" sections (`AddGameOption::buy`,
-  `::activate`, see `docs/superpowers/specs/2026-11-27-title-bar-menu-design.md` in Questkeep);
+- **Add game menu:** the options are `add` entries ("Add" submenu, quick access ids
+  `add:modrinth/<option>`). The pinned SDK also has "Buy from" and "Activate on" sections
+  (`AddGameOption::buy`, `::activate`, see `docs/superpowers/specs/2026-11-27-title-bar-menu-design.md`
+  in Questkeep);
   Modrinth sells nothing and has no product keys, so the plugin needs neither. Option ids
   (`new-instance`, `browse-modpacks`) are stored in users' quick-access settings: never rename them.
 - **Toolchain pins:** `mise.toml` pins exact versions; `.github/workflows/update-toolchain.yml`
