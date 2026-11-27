@@ -399,12 +399,82 @@ fn strip_html(text: &str) -> String {
         rest = &rest[start + len + 1..];
     }
     out.push_str(rest);
-    out.replace("&nbsp;", " ")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&amp;", "&")
+    decode_entities(&out)
+}
+
+/// Named HTML entities seen in descriptions, besides the numeric ones.
+const ENTITIES: [(&str, &str); 32] = [
+    ("amp", "&"),
+    ("lt", "<"),
+    ("gt", ">"),
+    ("quot", "\""),
+    ("apos", "'"),
+    ("nbsp", " "),
+    ("ndash", "–"),
+    ("mdash", "—"),
+    ("hellip", "…"),
+    ("lsquo", "‘"),
+    ("rsquo", "’"),
+    ("ldquo", "“"),
+    ("rdquo", "”"),
+    ("laquo", "«"),
+    ("raquo", "»"),
+    ("bull", "•"),
+    ("middot", "·"),
+    ("copy", "©"),
+    ("reg", "®"),
+    ("trade", "™"),
+    ("deg", "°"),
+    ("times", "×"),
+    ("eacute", "é"),
+    ("egrave", "è"),
+    ("aacute", "á"),
+    ("agrave", "à"),
+    ("auml", "ä"),
+    ("ouml", "ö"),
+    ("uuml", "ü"),
+    ("Auml", "Ä"),
+    ("Ouml", "Ö"),
+    ("Uuml", "Ü"),
+];
+
+/// `&eacute;`, `&#233;` and `&#xE9;` as characters; anything unknown stays as written.
+fn decode_entities(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find('&') {
+        out.push_str(&rest[..start]);
+        rest = &rest[start..];
+        let end = rest[1..].find(';').map(|i| i + 1).filter(|&i| i <= 10);
+        let decoded = end.and_then(|end| {
+            let name = &rest[1..end];
+            let number = if let Some(hex) = name.strip_prefix("#x").or(name.strip_prefix("#X")) {
+                u32::from_str_radix(hex, 16).ok()
+            } else {
+                name.strip_prefix('#').and_then(|d| d.parse().ok())
+            };
+            let text = match number {
+                Some(n) => char::from_u32(n).map(String::from),
+                None => ENTITIES
+                    .iter()
+                    .find(|(known, _)| *known == name)
+                    .map(|(_, c)| (*c).to_string()),
+            }?;
+            Some((text, end))
+        });
+        match decoded {
+            Some((text, end)) => {
+                out.push_str(&text);
+                rest = &rest[end + 1..];
+            }
+            None => {
+                out.push('&');
+                rest = &rest[1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 #[cfg(test)]
@@ -558,5 +628,9 @@ mod tests {
         assert!(cut.ends_with('…') && cut.chars().count() <= SNIPPET_CHARS + 1);
         assert_eq!(plain_text("a<br>b &lt;3"), "a\nb <3");
         assert_eq!(plain_text("[unclosed link"), "[unclosed link");
+        assert_eq!(
+            plain_text("Pok&eacute;mon &#233;&#xE9; &amp;lt; R&D &unknown; &"),
+            "Pokémon éé &lt; R&D &unknown; &"
+        );
     }
 }
