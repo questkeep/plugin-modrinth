@@ -1,10 +1,10 @@
 [package]
-name = "my-plugin"
-description = "A Questkeep store plugin"
+name = "modrinth"
+description = "Lists your Modrinth App instances (Minecraft modpacks), one game per instance, with their icons and running time, and starts them through the Modrinth App."
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/OWNER/my-plugin"
+repository = "https://github.com/questkeep/plugin-modrinth"
 publish = false
 
 [lib]
