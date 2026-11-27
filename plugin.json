@@ -2,7 +2,7 @@
   "id": "modrinth",
   "name": "Modrinth",
   "version": "0.1.0",
-  "description": "Lists your Modrinth App instances (Minecraft modpacks), one game per instance, with their icons and running time, and starts them through the Modrinth App.",
+  "description": "Lists your Modrinth App instances (Minecraft modpacks), one game per instance, with their icons, groups and running time, starts them through the Modrinth App, and shows each modpack's description, links and changelog from modrinth.com.",
   "author": "Questkeep",
   "icon": "icon.svg",
   "apiVersion": 1,
@@ -12,15 +12,11 @@
     }
   ],
   "permissions": {
-    "folders": [
-      {
-        "key": "games",
-        "label": "Games folder",
-        "hint": "The folder that holds your games, one folder per game. Questkeep gives the plugin read-only access to it.",
-        "as": "/games",
-        "default": "~/Games"
-      }
-    ],
-    "http": []
+    "filesystem": "read",
+    "registry": "read",
+    "http": ["api.modrinth.com"],
+    "launcher": {
+      "processNames": ["Modrinth App.exe"]
+    }
   }
 }

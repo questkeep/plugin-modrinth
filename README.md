@@ -1,39 +1,59 @@
 # Modrinth
 
-Lists your Modrinth App instances (Minecraft modpacks), one game per instance, with their icons and running time, and starts them through the Modrinth App.
+Lists your [Modrinth App](https://modrinth.com/app) instances (Minecraft modpacks and your own
+instances) in [Questkeep](https://github.com/questkeep/questkeep), one game per instance, and starts
+them through the Modrinth App.
 
-A [Questkeep](https://github.com/questkeep/questkeep) plugin: store.
+A Questkeep plugin: store. Needs Questkeep 0.8.0 or newer.
+
+## What it does
+
+- **Games:** every installed instance of the Modrinth App, with its name, folder, icon, running time
+  and last played date (the app's own playtime is merged with Questkeep's). Instances you hid in the
+  app are left out unless you tick **Include hidden instances** (Settings, Stores, Modrinth).
+- **Play:** Questkeep opens the app's launch link for the instance (`modrinth://launch/instance/…`,
+  the same link the app's "Create shortcut" writes), so the app starts Minecraft with your account
+  and settings. The session is the running Java process.
+- **Details from modrinth.com** for modpack instances: description, authors, categories, loader,
+  license, links (Modrinth page, source, issues, wiki, Discord, donations), the icon and the gallery
+  as background, and the latest versions with their changelogs as news.
+- **Categories:** the app's instance groups (Favorites and your own) become Questkeep categories.
+- **Add game menu:** **New Modrinth instance** opens the app, where its "+" button creates one;
+  **Modpack from Modrinth** opens the modpacks on modrinth.com, whose Install button hands the pack
+  to the app. Either way Questkeep watches for the new instance and adds it by itself.
+- **Open launcher** starts the Modrinth App, and **Close launcher after playing** can close it again
+  (Windows).
+
+Where it looks: the app's data folder (`%APPDATA%\ModrinthApp`, `~/.local/share/ModrinthApp`, the
+Flatpak's, or `~/Library/Application Support/ModrinthApp`; also the older `com.modrinth.theseus`)
+and the app directory you chose in the app's settings.
+
+### Permissions
+
+- `filesystem: "read"` and `registry: "read"`: to find the app and read its database and instance
+  folders (read-only).
+- `http: ["api.modrinth.com"]`: the modpacks' details. Nothing about you or your PC is sent.
+- `launcher.processNames: ["Modrinth App.exe"]`: to close the app after playing, when you ask for it.
 
 ## Install
 
 - **From the plugin browser** (once the plugin is listed in the registry): Questkeep, Settings,
   Plugins, Browse plugins…, search for "Modrinth", Install.
 - **From a zip:** download `modrinth-<version>.zip` from the
-  [releases](https://github.com/questkeep/plugin-modrinth/releases), then Settings, Plugins, "Install from file…".
-
-## The store
-
-The store lists the sample games of `games.json` (replace them with what your store really reads).
-It asks for one folder, the **Games folder** (`permissions.folders` in `plugin.json`): choose it in
-Settings, Plugins, Modrinth, Folders. Questkeep gives the plugin read-only access to that folder only. (Stores can ask for more: every file or
-the registry read-only, the launcher's program names, a sign-in window. See the
-[plugin docs](https://github.com/questkeep/questkeep/blob/main/docs/PLUGINS.md); those need Questkeep 0.7.0.)
-A game is listed as installed when its executable is in the folder (for the samples:
-`Sample Adventure/adventure.exe`), and as owned otherwise.
+  [releases](https://github.com/questkeep/plugin-modrinth/releases), then Settings, Plugins, "Install
+  from file…".
 
 ## Develop
 
-Needs [Node.js](https://nodejs.org) 26 or newer.
-The store also needs [Rust](https://rustup.rs) and `rustup target add wasm32-wasip2`.
+Needs [Node.js](https://nodejs.org) 26 or newer, [Rust](https://rustup.rs) and
+`rustup target add wasm32-wasip2` (or just `mise install`).
 
 - `npm run build` writes `provider.wasm` next to `plugin.json`.
 - In Questkeep: Settings, Plugins, **Install from folder…**, choose this folder, and turn on
-  **Reload on change** in the plugin's row. Saving a change reloads the plugin without restarting.
-- For the store, build again after each change (`npm run build`): Questkeep reloads when the folder
-  changes.
-- `npm test` runs the checks of the release tooling and the manifest rules.
-  `node scripts/pack.mjs` writes `dist/<id>-<version>.zip`, exactly what a release contains.
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` check the Rust code.
+  **Reload on change** in the plugin's row; build again after each change.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` check the Rust
+  code; `npm test` the release tooling and the manifest rules. `node scripts/pack.mjs` writes
+  `dist/modrinth-<version>.zip`, exactly what a release contains.
 
 More in [`AGENTS.md`](AGENTS.md).
 
@@ -46,4 +66,5 @@ See [`docs/RELEASING.md`](docs/RELEASING.md), which also covers listing the plug
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+MIT, see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). This plugin is
+not affiliated with or endorsed by Modrinth.
