@@ -56,8 +56,10 @@ Never invoke `python` in scripts: on stock Windows it is a Microsoft Store stub 
   `linked_project_id`.
 - `modrinth://launch/instance/<id>` (path segment percent-encoded) starts the instance: see
   `apps/app/src/api/shortcuts/mod.rs` and `packages/app-lib/src/api/handler.rs` in
-  [modrinth/code](https://github.com/modrinth/code). Minecraft runs as `javaw.exe` (`java`
-  elsewhere), which Questkeep tracks by name.
+  [modrinth/code](https://github.com/modrinth/code). The app starts Minecraft in the instance folder (`current_dir`, see
+  `packages/app-lib/src/launcher/mod.rs`) with `--gameDir <folder>`; Questkeep tracks it with
+  `TrackingMode::CommandLine` on that folder. Not by the name `javaw.exe`: the app runs it briefly
+  for a Java check (`JavaInfo`) before every launch, and every Java program shares it.
 
 ## Conventions
 

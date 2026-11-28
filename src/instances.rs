@@ -217,26 +217,18 @@ pub fn launch_url(instance_id: &str) -> String {
 pub struct Library {
     /// The folder holding the instance folders (`<app dir>/profiles`), as the plugin sees it.
     pub profiles_dir: String,
-    /// Windows: Minecraft runs as `javaw.exe` (else `java`).
-    pub windows: bool,
     pub visible: PathMapper,
 }
 
 impl Library {
     /// `profiles` below the app directory the user chose (`custom_dir`, a path of this PC), or
     /// below the data folder.
-    pub fn new(
-        data_dir: &str,
-        custom_dir: Option<&str>,
-        windows: bool,
-        visible: PathMapper,
-    ) -> Self {
+    pub fn new(data_dir: &str, custom_dir: Option<&str>, visible: PathMapper) -> Self {
         let base = custom_dir
             .and_then(visible)
             .unwrap_or_else(|| data_dir.to_string());
         Self {
             profiles_dir: format!("{}/profiles", base.trim_end_matches('/')),
-            windows,
             visible,
         }
     }
@@ -248,11 +240,14 @@ impl Library {
             .then(|| format!("{}/{path}", self.profiles_dir))
     }
 
-    /// The play action: the app's launch link, tracked by Minecraft's Java process.
+    /// The play action: the app's launch link, tracked by the process that runs in the instance
+    /// folder (the app starts Minecraft there, with `--gameDir <folder>`). Not by the name
+    /// `javaw.exe`: the app runs that briefly for its Java check before every launch, and other
+    /// Java programs share it.
     pub fn play_action(&self, instance: &Instance) -> PlayAction {
         PlayAction {
-            tracking: TrackingMode::Name,
-            tracking_path: Some(if self.windows { "javaw.exe" } else { "java" }.into()),
+            tracking: TrackingMode::CommandLine,
+            tracking_path: self.instance_dir(instance),
             ..PlayAction::uri(launch_url(&instance.id))
         }
     }
@@ -416,9 +411,9 @@ mod tests {
 
     #[test]
     fn games_live_in_the_profiles_folder() {
-        let library = Library::new("/host/c/AppData/ModrinthApp", None, true, same);
+        let library = Library::new("/host/c/AppData/ModrinthApp", None, same);
         assert_eq!(library.profiles_dir, "/host/c/AppData/ModrinthApp/profiles");
-        let moved = Library::new("/data", Some("D:\\Modrinth\\"), false, |p| {
+        let moved = Library::new("/data", Some("D:\\Modrinth\\"), |p| {
             questkeep_plugin_sdk::host_path(p)
         });
         assert_eq!(moved.profiles_dir, "/host/d/Modrinth/profiles");
@@ -445,8 +440,12 @@ mod tests {
         assert_eq!(game.last_played.unwrap().timestamp(), 1_700_000_000);
         let action = game.play_action.unwrap();
         assert_eq!(action.target, "modrinth://launch/instance/local:1");
-        assert_eq!(action.tracking, TrackingMode::Name);
-        assert_eq!(action.tracking_path.as_deref(), Some("javaw.exe"));
+        assert_eq!(action.tracking, TrackingMode::CommandLine);
+        assert_eq!(
+            action.tracking_path.as_deref(),
+            Some("/host/c/AppData/ModrinthApp/profiles/Pack"),
+            "the instance folder, where the app starts Minecraft"
+        );
 
         let escaping = Instance {
             path: "../x".into(),
@@ -462,7 +461,7 @@ mod tests {
         fs::create_dir_all(dir.join("profiles/Pack")).unwrap();
         fs::write(dir.join("profiles/Pack/icon.png"), "png").unwrap();
         fs::write(dir.join("cached.png"), "png").unwrap();
-        let library = Library::new(&root, None, true, same);
+        let library = Library::new(&root, None, same);
         let instance = Instance {
             id: "local:1".into(),
             path: "Pack".into(),

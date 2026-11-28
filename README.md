@@ -13,7 +13,8 @@ A Questkeep plugin: store. Needs Questkeep 0.8.0 or newer.
   app are left out unless you tick **Include hidden instances** (Settings, Stores, Modrinth).
 - **Play:** Questkeep opens the app's launch link for the instance (`modrinth://launch/instance/…`,
   the same link the app's "Create shortcut" writes), so the app starts Minecraft with your account
-  and settings. The session is the running Java process.
+  and settings. The session is the Java process that runs in the
+  instance's folder, so other Java programs (or a second instance) don't count.
 - **Details from modrinth.com** for modpack instances: description, authors, categories, loader,
   license, links (Modrinth page, source, issues, wiki, Discord, donations), the icon and the gallery
   as background, and the latest versions with their changelogs as news.

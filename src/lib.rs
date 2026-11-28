@@ -126,12 +126,7 @@ impl ModrinthStore {
         let custom_dir = query(&db, instances::CUSTOM_DIR_SQL)
             .ok()
             .and_then(|rows| instances::first_column(&rows).into_iter().next());
-        let library = Library::new(
-            &data_dir,
-            custom_dir.as_deref(),
-            platform() == Platform::Windows,
-            host_path,
-        );
+        let library = Library::new(&data_dir, custom_dir.as_deref(), host_path);
         let rows = query(&db, instances::INSTANCES_SQL)
             .or_else(|current| {
                 query(&db, instances::LEGACY_SQL)
