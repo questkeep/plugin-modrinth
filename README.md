@@ -49,18 +49,18 @@ and the app directory you chose in the app's settings.
 Needs [Node.js](https://nodejs.org) 26 or newer, [Rust](https://rustup.rs) and
 `rustup target add wasm32-wasip2` (or just `mise install`).
 
-- `npm run build` writes `provider.wasm` next to `plugin.json`.
+- `pnpm build` writes `provider.wasm` next to `plugin.json`.
 - In Questkeep: Settings, Plugins, **Install from folder…**, choose this folder, and turn on
   **Reload on change** in the plugin's row; build again after each change.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` check the Rust
-  code; `npm test` the release tooling and the manifest rules. `node scripts/pack.mjs` writes
+  code; `pnpm test` the release tooling and the manifest rules. `node scripts/pack.mjs` writes
   `dist/modrinth-<version>.zip`, exactly what a release contains.
 
 More in [`AGENTS.md`](AGENTS.md).
 
 ## Changes and releases
 
-Every user-visible change adds a changeset (`npm run changeset -- add minor "What changed."`).
+Every user-visible change adds a changeset (`pnpm changeset add minor "What changed."`).
 **Actions, Release** turns the pending ones into a version, the zip and a GitHub release.
 See [`docs/RELEASING.md`](docs/RELEASING.md), which also covers listing the plugin in the
 [registry](https://github.com/questkeep/plugins).
