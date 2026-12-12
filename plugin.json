@@ -14,9 +14,10 @@
   "permissions": {
     "filesystem": "read",
     "registry": "read",
-    "http": ["api.modrinth.com"],
+    "http": ["api.modrinth.com", "cdn.modrinth.com"],
     "launcher": {
-      "processNames": ["Modrinth App.exe"]
+      "processNames": ["Modrinth App.exe"],
+      "uriSchemes": ["modrinth"]
     }
   }
 }

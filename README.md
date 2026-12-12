@@ -33,7 +33,9 @@ and the app directory you chose in the app's settings.
 
 - `filesystem: "read"` and `registry: "read"`: to find the app and read its database and instance
   folders (read-only).
-- `http: ["api.modrinth.com"]`: the modpacks' details. Nothing about you or your PC is sent.
+- `http: ["api.modrinth.com", "cdn.modrinth.com"]`: the modpacks' details, and the host of their icons and
+  gallery images. Nothing about you or your PC is sent.
+- `launcher.uriSchemes: ["modrinth"]`: to start an instance through the app's `modrinth://` link.
 - `launcher.processNames: ["Modrinth App.exe"]`: to close the app after playing, when you ask for it.
 
 ## Install

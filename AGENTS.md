@@ -32,7 +32,7 @@ Never invoke `python` in scripts: on stock Windows it is a Microsoft Store stub 
   `/v3/organization`) and what Questkeep gets from them (metadata, news, images, plain text from
   the markdown/HTML bodies); no SDK calls, tested natively against recorded answers.
 - `plugin.json`: manifest and permissions (`filesystem: "read"`, `registry: "read"`, `http:
-  ["api.modrinth.com"]`, `launcher.processNames: ["Modrinth App.exe"]` for "Close launcher after
+  ["api.modrinth.com", "cdn.modrinth.com"]` (the second is the image host: Questkeep fetches image URLs only from declared hosts), `launcher.uriSchemes: ["modrinth"]`, `launcher.processNames: ["Modrinth App.exe"]` for "Close launcher after
   playing"). `scripts/manifest.mjs` checks it with the plugin host's rules. `icon.svg`: the
   plugin's icon (Settings > Plugins and the registry listing); `store-icon.svg`: the one-colour
   (`currentColor`) icon compiled in as `icon_svg()`. Both are drawn for this plugin (not Modrinth's
