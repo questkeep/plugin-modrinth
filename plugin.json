@@ -1,7 +1,7 @@
 {
   "id": "modrinth",
   "name": "Modrinth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lists your Modrinth App instances (Minecraft modpacks), one game per instance, with their icons, groups and running time, starts them through the Modrinth App, and shows each modpack's description, links and changelog from modrinth.com.",
   "author": "Questkeep",
   "icon": "icon.svg",
