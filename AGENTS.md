@@ -84,6 +84,6 @@ Never invoke `python` in scripts: on stock Windows it is a Microsoft Store stub 
 - The plugin `id` never changes. The plugin needs Questkeep 0.8.0 (`registry/min-app`): the add-game
   options that open the launcher or a web page are new there.
 - Declare the minimum permissions. See
-  [PLUGINS.md](https://github.com/questkeep/questkeep/blob/main/docs/PLUGINS.md) and the wiki's
-  [Plugin Manifest Reference](https://github.com/questkeep/questkeep/wiki/Plugin-Manifest-Reference).
+  [PLUGINS.md](https://github.com/questkeep/questkeep/blob/main/docs/PLUGINS.md) and the manual's
+  [Plugin Manifest Reference](https://questkeep.github.io/developer/Plugin-Manifest-Reference).
 - Never commit `provider.wasm`, `dist/` or `target/`: they are build output.
